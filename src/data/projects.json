@@ -190,38 +190,38 @@
       {
         "title": "Slotsmøllen",
         "start": 0,
-        "imageLandscape": null,
-        "imagePortrait": null
+        "imageLandscape": "https://cdn.genhoer.dk/media/kolding-2026/segment-landscape-01.webp",
+        "imagePortrait": "https://cdn.genhoer.dk/media/kolding-2026/segment-portrait-01.webp"
       },
       {
-        "title": "Pasteuriseringsanlæg",
+        "title": "Pasteurisering",
         "start": 60,
-        "imageLandscape": null,
-        "imagePortrait": null
+        "imageLandscape": "https://cdn.genhoer.dk/media/kolding-2026/segment-landscape-02.webp",
+        "imagePortrait": "https://cdn.genhoer.dk/media/kolding-2026/segment-portrait-02.webp"
       },
       {
         "title": "Fremskridt I",
         "start": 180,
-        "imageLandscape": null,
-        "imagePortrait": null
+        "imageLandscape": "https://cdn.genhoer.dk/media/kolding-2026/segment-landscape-03.webp",
+        "imagePortrait": "https://cdn.genhoer.dk/media/kolding-2026/segment-portrait-03.webp"
       },
       {
         "title": "Kælderen",
         "start": 390,
-        "imageLandscape": null,
-        "imagePortrait": null
+        "imageLandscape": "https://cdn.genhoer.dk/media/kolding-2026/segment-landscape-04.webp",
+        "imagePortrait": "https://cdn.genhoer.dk/media/kolding-2026/segment-portrait-04.webp"
       },
       {
         "title": "Fremskridt II",
         "start": 459,
-        "imageLandscape": null,
-        "imagePortrait": null
+        "imageLandscape": "https://cdn.genhoer.dk/media/kolding-2026/segment-landscape-05.webp",
+        "imagePortrait": "https://cdn.genhoer.dk/media/kolding-2026/segment-portrait-05.webp"
       },
       {
         "title": "Arbejde",
         "start": 520,
-        "imageLandscape": null,
-        "imagePortrait": null
+        "imageLandscape": "https://cdn.genhoer.dk/media/kolding-2026/segment-landscape-06.webp",
+        "imagePortrait": "https://cdn.genhoer.dk/media/kolding-2026/segment-portrait-06.webp"
       }
     ],
     "previousSlugs": [
