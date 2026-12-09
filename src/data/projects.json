@@ -49,7 +49,7 @@
       "https://cdn.genhoer.dk/media/naestved-2026/video-02.mp4",
       "https://cdn.genhoer.dk/media/naestved-2026/image-07.webp"
     ],
-    "audio": null,
+    "audio": "https://cdn.genhoer.dk/media/naestved-2026/track.mp3",
     "artwork": null,
     "segments": null,
     "previousSlugs": [
@@ -105,7 +105,7 @@
       "https://cdn.genhoer.dk/media/kolding-2026/video-02.mp4",
       "https://cdn.genhoer.dk/media/kolding-2026/image-07.webp"
     ],
-    "audio": null,
+    "audio": "https://cdn.genhoer.dk/media/kolding-2026/track.mp3",
     "artwork": null,
     "segments": null,
     "previousSlugs": [
