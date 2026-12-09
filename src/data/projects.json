@@ -106,7 +106,7 @@
       "https://cdn.genhoer.dk/media/kolding-2026/image-07.webp"
     ],
     "audio": "https://cdn.genhoer.dk/media/kolding-2026/track.mp3",
-    "artwork": null,
+    "artwork": "https://cdn.genhoer.dk/media/kolding-2026/artwork.jpg",
     "segments": null,
     "previousSlugs": [
       "kolding"
