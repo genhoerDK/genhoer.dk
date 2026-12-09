@@ -4,7 +4,7 @@
 //   engine   file         the audio element in AudioContext (one file at a time; several in turn for
 //                         countdown and walk)
 //            instrument   src/player/audio/Instrument.js — buttons that play samples over a music loop
-//            loop         src/player/audio/Loop.js — two layers of a loop, crossfaded by a button
+//            loop         src/player/audio/Loop.js — two layers of a loop, crossfaded by a button, with voices
 //   tone     ink (dark, the photo behind) or paper (light) — the overlay's background
 //   opens    true: playing it from outside (its project page, the overview, Lyt) opens the player,
 //            because it needs its interface
