@@ -11,7 +11,8 @@ import { cdn } from '@/player/vaerker/files';
    Changed from the patch: dry played at 1.2 and wet at 1; here dry is at 1 and wet 1/1.2 below it,
    the same balance without going over 1. After a voice the dry loop came back to 1.2 instead of 1,
    20 % louder than before the first one: here both come back to 1. The installation plays a voice
-   every 7th time; here every 3rd, as one listener rarely presses seven times. The voices keep the
+   every 7th time; here every 3rd, as one listener rarely presses seven times. Under a voice the
+   patch turns the loop down to 0; here to 0.25 (−12 dB), so it is still heard. The voices keep the
    patch's order: 01, 04, 03, 02, 05, 06 */
 
 const file = (name) => cdn('esbjerg-2026', `audio/${name}.mp3`);
@@ -23,7 +24,7 @@ export const player = {
     surface: { up: 0.5, hold: 3, down: 5 },
     voices: {
         every: 3,
-        duck: { down: 0.5, up: 0.1 },
+        duck: { level: 0.25, down: 0.5, up: 0.1 },
         files: ['01', '04', '03', '02', '05', '06'].map((n) => ({ below: file(`vo-${n}-wet`), above: file(`vo-${n}-dry`) })),
     },
 };

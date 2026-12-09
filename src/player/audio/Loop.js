@@ -10,8 +10,8 @@
  *
  * Voices: every `every`th time the button brings the loop up (a press while it is already up
  * doesn't count, as in the patch), the next voice plays, in its own two layers, which follow the
- * same crossfade. While a voice plays, the loop ducks away (to 0 in `duck.down` s) and comes back
- * when it ends (in `duck.up` s). Presses during a voice don't count.
+ * same crossfade. While a voice plays, the loop ducks (to `duck.level`, 0 if not given, in `duck.down` s)
+ * and comes back when it ends (in `duck.up` s). Presses during a voice don't count.
  *
  * The layers are long MP3 files, streamed and cut in step (stream.js). Placeholders are short and
  * made in the browser, so they are looped whole.
@@ -21,7 +21,7 @@
  *   config.layers   { below, above }  file URLs (or placeholders)
  *   config.levels   { below, above }  each layer's gain at the surface it belongs to (default 1)
  *   config.surface  { up, hold, down } seconds
- *   config.voices   { every, files: [{ below, above }, …], duck: { down, up } }  (optional)
+ *   config.voices   { every, files: [{ below, above }, …], duck: { level, down, up } }  (optional)
  */
 
 import { loadBuffer, createContext, ramp } from './load';
@@ -216,7 +216,7 @@ export default class Loop {
             source.start(at);
             return source;
         });
-        LAYERS.forEach((l) => ramp(this.duck[l].gain, 0, now, duck.down));
+        LAYERS.forEach((l) => ramp(this.duck[l].gain, duck.level ?? 0, now, duck.down));
 
         this.voice = { index, sources };
         this.voiceBuffers = null;
@@ -241,7 +241,7 @@ export default class Loop {
     get position() { return this.running ? this.bed.position : 0; }
 
     getState() {
-        const { hold } = this.config.surface;
+        const { hold, down } = this.config.surface;
         const since = this.ctx.currentTime - this.releasedAt;
         const phase = this.phase;
         return {
@@ -250,8 +250,8 @@ export default class Loop {
             running: this.running,
             phase,
             held: this.held,
-            // What is left of the time at the surface (1 → 0), full while held; at 0 the sinking starts
-            left: this.held ? 1 : phase === 'above' ? Math.max(0, 1 - since / hold) : 0,
+            // What is left until it is back below (1 → 0), through the time at the surface and the sinking; full while held
+            left: this.held ? 1 : phase === 'below' ? 0 : Math.max(0, 1 - since / (hold + down)),
             voice: this.voice?.index ?? null,
             position: this.position,
             duration: this.duration,
