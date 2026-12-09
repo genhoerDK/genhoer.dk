@@ -1,18 +1,18 @@
-// How kanon-i-g3 is played: its interface and that interface's settings (see src/player/players.js).
+// How kanon-i-g3 is played (see src/player/players.js).
 
-import { cdn } from '@/player/vaerker/files';
-
-/* Kanon i G3: four speakers round the pit, clockwise from front left, with the listener floating
-   over the middle. angle = where a speaker stands, degrees clockwise from straight ahead. Four
-   mono files, started on the same sample. A stereo file's channel is picked with channel: 0 | 1.
-   The emplacement is built in code (kanonstilling.js here) */
+/* Kanon i G3 was made for four speakers round the pit. It plays on the timeline as a binaural mix of the
+   four (its sound file and chapters set in genhoer-data's media window Lyd), with the gun emplacement in
+   3D behind instead of a photo (QuadScene.js here, built in code in kanonstilling.js): the speakers stand
+   where they stood, and waves go out from each as loud as its channel plays (levels.js). Playing it
+   from outside opens the player, so you come into the 3D. speakers: clockwise from front left, angle =
+   where a speaker stands, degrees clockwise from straight ahead */
 export const player = {
-    interface: 'quad',
+    scene: true,
+    opens: true,
     speakers: [
-        { label: 'Forrest til venstre', angle: -45, file: cdn('bornholm-2026', 'kanon-i-g3-1.mp3') },
-        { label: 'Forrest til højre', angle: 45, file: cdn('bornholm-2026', 'kanon-i-g3-2.mp3') },
-        { label: 'Bagest til højre', angle: 135, file: cdn('bornholm-2026', 'kanon-i-g3-3.mp3') },
-        { label: 'Bagest til venstre', angle: -135, file: cdn('bornholm-2026', 'kanon-i-g3-4.mp3') },
+        { label: 'Forrest til venstre', angle: -45 },
+        { label: 'Forrest til højre', angle: 45 },
+        { label: 'Bagest til højre', angle: 135 },
+        { label: 'Bagest til venstre', angle: -135 },
     ],
-    reverb: 0.12,  // 0–1: a little of the bunker's echo on top (synthesised)
 };

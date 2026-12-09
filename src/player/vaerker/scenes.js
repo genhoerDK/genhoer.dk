@@ -1,7 +1,7 @@
 'use client';
 
-// The 3D scenes built for one work, by the work's slug. A generic interface (quad, countdown) shows
-// the scene its work has here; each scene lives in its work's folder. Loaded only when the work is
+// The 3D scenes built for one work, by the work's slug. A generic interface (the timeline with scene: true,
+// countdown) shows the scene its work has here; each scene lives in its work's folder. Loaded only when the work is
 // opened, so three.js and the model stay out of the rest of the site.
 
 import dynamic from 'next/dynamic';

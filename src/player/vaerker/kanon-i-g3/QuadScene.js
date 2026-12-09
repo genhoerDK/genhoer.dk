@@ -10,6 +10,8 @@
  * The sound: from where each speaker stands, wavefronts drift slowly in towards the listener, one
  * for every note or hit on that track and otherwise the more often the louder it plays, each as
  * bright as the track was when it left. The levels are eased, so it breathes rather than flickers.
+ * What plays is a binaural mix of the four in the audio element (the timeline); each speaker's level
+ * is read from levels.js at the file's time, and while it is paused nothing goes out.
  *
  * Zoom (the wheel, a pinch, ↑/↓, or zoomRef from outside) takes you from the view from above down
  * into the emplacement, to stand at eye height on the pivot cone in the middle: the trees round
@@ -19,11 +21,12 @@
  *
  * The pointer turns you: to the right and you turn right — the room turns anticlockwise under you,
  * so what was on your right comes round to the front, as you hear it. A full turn from one edge of
- * the screen to the other; up and down tilts the view. The engine
- * (src/player/audio/Quad.js) is told which way the listener faces.
+ * the screen to the other; up and down tilts the view. The view only: the mix is the same whichever
+ * way you face.
  *
- * @param {Quad} engine
- * @param {number[]} angles          Where the speakers stand, degrees clockwise from straight ahead
+ * @param {object} player            The work's player: speakers [{ angle }], where the speakers stand,
+ *                                   degrees clockwise from straight ahead
+ * @param {{ time: () => number, playing: () => boolean }} sound  Where the file is, and whether it plays
  * @param {{ current: number }} [turnRef]  Extra turn in radians (the keyboard, the compass), added to the pointer's
  * @param {(yaw: number) => void} [onTurn]
  * @param {{ current: number }} [zoomRef]  Where to be: 0 = above, 1 = standing in the middle
@@ -36,6 +39,7 @@ import { createStage, PANEL_DISTANCE } from '@/player/scene/stage';
 import { buildKanonstilling, groundAt } from '@/player/vaerker/kanon-i-g3/kanonstilling';
 import { createMist } from '@/player/kit/mist';
 import { GREYS, LIGHT, zinc, vignette, shadowMapSize, styleRenderer } from '@/player/kit/style';
+import { levelsAt } from '@/player/vaerker/kanon-i-g3/levels';
 
 const TILT_MIN = 0.15, TILT_MAX = 1.3;  // radians the room is tipped towards the viewer: pointer high = flatter, low = steeper
 const LOOK_UP = 0.95, LOOK_DOWN = 1.1;   // standing in the middle: how far up and down you can look, radians from level
@@ -68,12 +72,13 @@ const waveShader = {
         }`,
 };
 
-export default function QuadScene({ engine, angles, turnRef, onTurn, zoomRef, onZoom }) {
+export default function QuadScene({ player, sound, turnRef, onTurn, zoomRef, onZoom }) {
     const containerRef = useRef(null);
 
     useEffect(() => {
         const container = containerRef.current;
-        if (!container || !engine) return;
+        if (!container) return;
+        const angles = player.speakers.map((s) => s.angle);
 
         /* ---------- THE ROOM ---------- */
 
@@ -102,13 +107,11 @@ export default function QuadScene({ engine, angles, turnRef, onTurn, zoomRef, on
         /* ---------- THE LOUDSPEAKERS, where the work was played ---------- */
 
         const listenerAt = emplacement.listenerSpot;
-        // The engine hears each speaker from where it really stands
-        engine.setSpeakerPositions?.(angles.map((deg) => emplacement.speakerSpot(deg)));
-        const ear = new THREE.Vector3();
         for (const deg of angles) room.add(emplacement.loudspeaker(deg));
 
         /* ---------- THE SOUND: wavefronts from where each speaker stands ---------- */
 
+        const heard = [0, 0, 0, 0], SILENT = [0, 0, 0, 0];
         const waveGeo = new THREE.SphereGeometry(1, 48, 24);
         const speakers = angles.map((deg) => {
             const mouth = emplacement.speakerSpot(deg);
@@ -273,22 +276,13 @@ export default function QuadScene({ engine, angles, turnRef, onTurn, zoomRef, on
                 const u = place(current.zoom, current.look);
                 const waveDim = 1 - 0.75 * u;   // standing among them, the wavefronts are fainter
                 mist.update(dt, stage.camera.position, scale, reducedMotion);
-                engine.setYaw(current.yaw);
                 onTurn?.(current.yaw);
-                // You hear from where the eye is: close to a speaker, it; in the middle, all round you
-                // binaurally; from afar, more and more an even mix of all four
-                if (engine.setListener) {
-                    stage.camera.updateMatrixWorld(true);
-                    room.updateMatrixWorld(true);
-                    room.worldToLocal(stage.camera.getWorldPosition(ear));
-                    engine.setListener({ x: ear.x, y: ear.y, z: ear.z }, Math.pow(1 - u, 1.5));
-                }
 
                 // Trees between you and the emplacement thin out — not once you are down among them
                 stage.camera.updateMatrixWorld(true);
                 emplacement.forest.update(room.localToWorld(cutCentre.set(0, 0, 1.5)), emplacement.size * 0.5 * scale * (1 - smooth(0.3, 0.7, u)));
 
-                const levels = engine.levels();
+                const levels = sound.playing() ? levelsAt(sound.time(), heard) : SILENT;
                 speakers.forEach((speaker, i) => {
                     const raw = levels[i] ?? 0;
                     // Eased: rises in about a tenth of a second, falls over most of a second
@@ -337,7 +331,7 @@ export default function QuadScene({ engine, angles, turnRef, onTurn, zoomRef, on
             mist.dispose();
             stage.dispose();
         };
-    }, [engine, angles, turnRef, onTurn, zoomRef, onZoom]);
+    }, [player, sound, turnRef, onTurn, zoomRef, onZoom]);
 
     // The picture fades into the dark at the top and the bottom (kit/style.js)
     return (

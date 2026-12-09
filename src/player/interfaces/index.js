@@ -9,7 +9,6 @@ import InstrumentPlayer from '@/player/interfaces/buttons/InstrumentPlayer';
 import LoopPlayer from '@/player/interfaces/loop/LoopPlayer';
 import CountdownPlayer from '@/player/interfaces/countdown/Countdown';
 import WalkPlayer from '@/player/interfaces/walk/Walk';
-import QuadPlayer from '@/player/interfaces/quad/Quad';
 
 export const components = {
     timeline: TimelinePlayer,
@@ -17,5 +16,4 @@ export const components = {
     loop: LoopPlayer,
     countdown: CountdownPlayer,
     walk: WalkPlayer,
-    quad: QuadPlayer,
 };

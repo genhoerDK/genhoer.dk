@@ -12,8 +12,11 @@
 // src/app/afspillere.json/route.js).
 //
 //   interface          One of src/player/interfaces/registry.js:
-//                      timeline (default) · buttons · loop · countdown · walk · quad
+//                      timeline (default) · buttons · loop · countdown · walk
 //   image              A photo behind the player instead of the cover (landscape)
+//   scene              true: on the timeline, the work's 3D scene behind instead of a photo (src/player/vaerker/scenes.js;
+//                      Kanon i G3), with the scene's own settings (speakers …)
+//   opens              true: playing it from outside opens the player, whatever its interface (the 3D behind the timeline)
 //   ...                The interface's own settings — described in each interface's file
 //
 // Files on the CDN and placeholder sound: cdn() and placeholder() in src/player/vaerker/files.js.
@@ -42,9 +45,11 @@ function filesOf(player) {
 /** The project with its player laid over it: project.player = { interface, files, ... } or null */
 export function withPlayer(project) {
     const settings = players[project.slug];
+    const own = !!settings && (settings.interface ?? DEFAULT_INTERFACE) !== DEFAULT_INTERFACE;
     // Its own interface: its own files, and no sound file or segments from genhoer-data
-    const p = settings && (settings.interface ?? DEFAULT_INTERFACE) !== DEFAULT_INTERFACE ? { ...project, audio: null, segments: null } : project;
-    if (!settings && !p.audio) return { ...p, player: null };
+    const p = own ? { ...project, audio: null, segments: null } : project;
+    // On the timeline (with or without settings here) it needs its sound file
+    if (!own && !p.audio) return { ...p, player: null };
 
     const player = { interface: DEFAULT_INTERFACE, ...settings };
     player.files = p.audio ? [p.audio] : filesOf(player);

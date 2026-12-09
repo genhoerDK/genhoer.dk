@@ -4,14 +4,12 @@
 
 import Instrument from './Instrument';
 import Loop from './Loop';
-import Quad from './Quad';
 import { instruments } from '@/player/vaerker/instruments';
 
 export function createEngine(kind, player) {
     switch (kind) {
         case 'instrument': return new Instrument(instruments[player.instrument]);
         case 'loop': return new Loop(player);
-        case 'quad': return new Quad(player);
         default: throw new Error(`Unknown engine: ${kind}`);
     }
 }

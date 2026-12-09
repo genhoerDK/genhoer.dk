@@ -8,7 +8,7 @@
  *     one file (project.audio) loads it; a work with several (player.files) loads nothing until
  *     its interface picks one with playFile(). The element gives lock-screen controls and keeps
  *     playing in the background on phones.
- *   - by an engine (src/player/audio/engines.js: instrument, loop, quad), created in play() so the
+ *   - by an engine (src/player/audio/engines.js: instrument, loop), created in play() so the
  *     click unlocks sound. The interface talks to it through `engine`.
  *
  * Which is which is in src/player/interfaces/registry.js.
@@ -237,6 +237,9 @@ export function AudioProvider({ children }) {
         setIsPlaying(true);
     }, [currentTrack, initialized, loadFile, disposeEngine]);
 
+    /** Where the audio element is, in seconds, read when it is needed (a 3D scene's frame; currentTime only updates a few times a second) */
+    const audioTime = useCallback(() => audioRef.current?.currentTime ?? 0, []);
+
     /** Play one of the current work's files (countdown, walk) */
     const playFile = useCallback((file) => play(currentTrack, file), [play, currentTrack]);
 
@@ -314,8 +317,9 @@ export function AudioProvider({ children }) {
             playFile,
             pause,
             seek,
+            audioTime,
         }),
-        [projectsWithAudio, currentTrack, currentFile, initialized, isPlaying, buffering, currentTime, duration, progress, ended, engine, setTrack, play, playFile, pause, seek]
+        [projectsWithAudio, currentTrack, currentFile, initialized, isPlaying, buffering, currentTime, duration, progress, ended, engine, setTrack, play, playFile, pause, seek, audioTime]
     );
 
     return <AudioCtx.Provider value={value}>{children}</AudioCtx.Provider>;

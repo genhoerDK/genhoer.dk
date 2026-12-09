@@ -19,12 +19,12 @@ src/player/
                        ét bestemt værk
     registry.js        Hvad hvert interface behøver (motor, tone, om det åbner afspilleren)
     index.js           Komponenterne efter navn
-    timeline/ buttons/ loop/ countdown/ walk/ quad/
+    timeline/ buttons/ loop/ countdown/ walk/
   kit/                 Byggesættet: det, der går igen i 3D (stilen, træer, buske, huse, biler,
                        veje, dis, tåge, himmel, regn). Se kit/README.md
   vaerker/             Én mappe pr. værk, navngivet efter værket, med det, der kun er dets:
     kanon-i-g3/        player.js; bunkeren (kanonstilling.js), skoven om den
-                       (forest.js) og scenen (QuadScene.js)
+                       (forest.js), scenen (QuadScene.js) og højttalernes niveauer (levels.js)
     53-sekunder-til-faelles/  player.js; højbanen, kabinen, sygehuset og stationerne (hoejbane.js)
                        og scenen (ElevatorScene.js)
     tvaerveje/         player.js; kortet over Nakskov (nakskov.js)
@@ -54,7 +54,9 @@ Et værk med en lydfil (`audio` fra genhoer-data) og ingen linje her får **tids
 låseskærmen og kapitlerne (`segments`: titel, start og et billede i landskab og portræt) sættes i dashboardets
 medievindue Lyd og kommer med `projects.json`. Tidslinjen viser kapitlets portræt op til 768 px bredde og ellers
 landskabet, samme grænse som coverbillederne (`interfaces/timeline/TimelinePlayer.js`); et kapitel uden billede viser
-coveret. Et værk med sin egen linje her og et andet interface end tidslinjen spiller sine egne filer, så lydfil og
+coveret. Med `scene: true` står værkets 3D-scene (`vaerker/scenes.js`) bag tidslinjen i stedet for fotoet og
+kapitelbillederne (Kanon i G3, se nedenfor), og `opens: true` åbner afspilleren fra projektsiden. Et værk med sin
+egen linje her og et andet interface end tidslinjen spiller sine egne filer, så lydfil og
 kapitler fra genhoer-data gælder ikke for det, og `/afspillere.json` (`src/app/afspillere.json/route.js`) fortæller
 dashboardet, hvilke værker det er. Et værk uden lyd får ingen afspiller. Lydfiler, der endnu ikke ligger på CDN'et, skrives som
 `placeholder:<navn>?s=<sekunder>&seed=<tal>` og syntetiseres i browseren (`placeholder()` i `vaerker/files.js`, `audio/placeholder.js`);
@@ -68,12 +70,11 @@ overlever, at `projects.json` skrives forfra.
 
 | interface   | værk                    | motor        | hvad man gør |
 |-------------|-------------------------|--------------|--------------|
-| `timeline`  | de fleste               | `file`       | Spoler på en linje med ét stykke pr. kapitel; kapitelmarkøren til venstre åbner kapitellisten; tastatur (mellemrum, pile, 1–9) |
+| `timeline`  | de fleste               | `file`       | Spoler på en linje med ét stykke pr. kapitel; kapitelmarkøren til venstre åbner kapitellisten; tastatur (mellemrum, pile, 1–9). Kanon i G3 har `scene: true`: kanonstillingen i 3D bagved (`interfaces/timeline/SceneBehind.js`, `vaerker/kanon-i-g3/`: `QuadScene.js`, og `kanonstilling.js`, bygget i kode efter Jørgen Lumbyes opmåling, snit og tegninger (hanstholmregistreringen.dk) og fotos, maskinblokken og sideblokkene flade for flade med rigtige huller, så ingen samlinger ses), lytteren som en kugle over midten; bølger går fra de fire højttaleres pladser ind mod kuglen, så kraftigt som hver spiller. Lyden er ét binauralt mix af de fire (`kanon-i-g3-binaural.mp3`, bedst med hovedtelefoner); hvor kraftigt hver højttaler spiller, er regnet ud på forhånd fra de fire monofiler, 20 gange i sekundet (`levels.js`), og læses ved filens tid. Man drejer og går ned i rummet med musen, en finger, hjulet eller ←/→ og ↑/↓ (ikke på linjen, hvor pilene spoler); det ændrer billedet, ikke lyden |
 | `buttons`   | Troldetoner             | `instrument` | Trykker på fem knapper (`frame/SoundButton.js`) over værkets foto, der spiller toner over et musikloop (`audio/Instrument.js`, `interfaces/buttons/`; instrumentet i `vaerker/troldetoner/`) |
 | `loop`      | (ingen lige nu)         | `loop`       | Et loop kører under overfladen; knappen bringer det op, holder det oppe så længe den holdes nede, og hvert tryk starter de ti sekunder forfra (`audio/Loop.js`) |
 | `countdown` | 53 sekunder til fælles  | `file`       | Elevatorens knap og display: intet spiller, før knappen trykkes; hvert tryk er en tur med den næste af tolv variationer. Med `model: true` står højbanen bagved i 3D i stedet for fotoet (`vaerker/53-sekunder-til-faelles/`: `ElevatorScene.js`, `hoejbane.js`, med huse, træer, biler og dis fra `kit/`): kabinen kører fra den ene ende til den anden i nedtællingens tempo, og variationer med `stopAt` går i stå på vejen med blinkende lampe, hvorefter billedet fader ud og ind med kabinen ved den anden station, hvor næste tur starter; `weather: 'storm'` giver regn, tåge og lyn under turen (`weather.js`). Filerne er `viborg-2026/audio/1.mp3`–`12.mp3`; turene går frem og tilbage (ulige fra hospitalet), variation 5 og 8 har lange og korte sekunder, 7 går i stå ved 25, og 3 kører i storm. Vinklen er fast; under en tur zoomer billedet ind og følger kabinen, bagefter ud igen. Over knappen står variationen (nummer og titel, fra Lykkerus til Standard), som åbner listen over alle tolv — samme vælger som tidslinjens kapitler (`frame/Picker.js`): den valgte bliver næste tur, som knappen starter, og står kabinen ved den forkerte station, fader billedet, mens den flyttes |
 | `walk`      | Tværveje                | `file`       | Byen i 3D (`interfaces/walk/WalkScene.js`): gadenettet, havnen og byens markante bygninger (`vaerker/tvaerveje/nakskov.js`, ét lille udtræk på under 100 objekter; kirken, vandtårnet, Dronningens Pakhus m.fl. bygges med `kit/landmarks.js`) med huse langs gaderne, opdigtet ud fra gaderne alene (`kit/town.js`, `kit/houses.js`), og træer på havnepromenaden, torvet og i gårdene (`kit/trees.js`), i mørke gråtoner, klart i byen og opløst i en dis, der ligger fast, hvor byen slutter; hvert sted er en lyttestation (`kit/station.js`), en svævende kugle med lys på jorden under sig. På hvert sted de tre karakterers fortællinger, hver med sin knap (`frame/SoundButton.js`) |
-| `quad`      | Kanon i G3              | `quad`       | Kanonstillingen i 3D, bygget i kode efter Jørgen Lumbyes opmåling, snit og tegninger (hanstholmregistreringen.dk) og fotos (`vaerker/kanon-i-g3/`: `kanonstilling.js`, maskinblokken og sideblokkene bygget flade for flade med rigtige huller, så ingen samlinger ses), lytteren som en kugle over midten (HRTF, bedst med hovedtelefoner); bølger går fra højttalernes pladser ind mod kuglen, så kraftigt som de spiller; musen til højre drejer dig til højre. Fire monofiler, startet på samme sample (`audio/Quad.js`, `QuadScene.js`) |
 
 `interfaces/registry.js` siger, hvad hvert interface behøver (motor, lys eller mørk baggrund, om det
 åbner afspilleren fra projektsiden, om filen looper). `interfaces/index.js` peger på komponenterne.
