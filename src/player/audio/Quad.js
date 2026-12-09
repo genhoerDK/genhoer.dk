@@ -30,6 +30,9 @@
  * The files are fetched all at once but decoded one at a time, to keep down the memory a phone
  * needs at once (a decoded minute of mono is about 10 MB).
  *
+ * Going to a time (seek): the four sources are started anew there, together on the audio clock, as
+ * at the start, so they stay in step. A time asked for before it plays is where it starts.
+ *
  *   config.speakers  [{ label, angle, file, channel? }]  angle: degrees clockwise from straight
  *                    ahead; channel: 0 | 1 picks one side of a stereo file
  *   config.reverb    0–1, how much of the room's echo (0 = none)
@@ -97,6 +100,7 @@ export default class Quad {
         this.spots = null;
         this.channels = null;
         this.startedAt = 0;
+        this.from = null;   // where it starts, when a time was asked for before it played
         this.yaw = 0;
         this.started = false;
         this.loaded = false;
@@ -179,18 +183,36 @@ export default class Quad {
         this.started = true;
         this.ready.then(() => {
             if (!this.loaded || this.disposed) return;
-            const at = this.ctx.currentTime + 0.05;
-            for (const channel of this.channels) {
-                const source = this.ctx.createBufferSource();
-                source.buffer = channel.buffer;
-                source.loop = this.config.loop !== false;
-                source.loopEnd = this.length / channel.buffer.sampleRate;
-                source.connect(channel.input);
-                source.start(at);
-                channel.source = source;
-            }
-            this.startedAt = at;
+            this.startSources(this.from ?? 0);
+            this.from = null;
         });
+    }
+
+    /** Go to a time, in seconds. Before it plays (or has loaded), it starts there */
+    seek(time) {
+        const t = Math.max(0, time || 0);
+        if (!this.loaded || !this.channels?.[0]?.source) { this.from = t; return; }
+        this.startSources(t);
+    }
+
+    /** Every channel from `time` seconds in, all on the same sample; sources already running stop as the new ones start */
+    startSources(time) {
+        const end = this.duration;
+        const offset = !end ? 0 : this.config.loop === false ? Math.min(time, Math.max(0, end - 0.05)) : time % end;
+        const at = this.ctx.currentTime + 0.05;
+        for (const channel of this.channels) {
+            const old = channel.source;
+            // running: the old one plays till the new one comes in; paused: it goes now, so nothing of it is heard on resume
+            if (old) { try { old.stop(this.ctx.state === 'running' ? at : 0); } catch { /* already stopped */ } old.onended = () => old.disconnect(); }
+            const source = this.ctx.createBufferSource();
+            source.buffer = channel.buffer;
+            source.loop = this.config.loop !== false;
+            source.loopEnd = this.length / channel.buffer.sampleRate;
+            source.connect(channel.input);
+            source.start(at, offset);
+            channel.source = source;
+        }
+        this.startedAt = at - offset;
     }
 
     pause() {
@@ -285,7 +307,7 @@ export default class Quad {
 
     get duration() { return this.loaded ? this.length / this.ctx.sampleRate : 0; }
     get position() {
-        if (!this.channels?.[0]?.source || !this.duration) return 0;
+        if (!this.channels?.[0]?.source || !this.duration) return this.from ?? 0;
         const t = Math.max(0, this.ctx.currentTime - this.startedAt);
         return this.config.loop === false ? Math.min(t, this.duration) : t % this.duration;
     }

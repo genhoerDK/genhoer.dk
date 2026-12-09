@@ -12,7 +12,7 @@ src/player/
   AudioContext.js      Binder det hele sammen: ét værk er "det aktuelle" ad gangen (useAudio)
   Player.js            Afspilleren som overlay (?lyt), med værkets interface eller oversigten
   frame/               Rammen alle interfaces står i (PlayerShell), deres fælles dele
-                       (SoundButton: værkernes ene knap, StartButton, keys, useEngineState) og
+                       (SoundButton: værkernes ene knap, StartButton, ViewSwitch, keys, useEngineState) og
                        afspillerens knapper i sitets
                        værktøjslinje (PlayerControls, ListenButton, MiniPlayerProgress, TracksOverview…)
   interfaces/          Måderne at spille et værk på, ét i hver mappe og uden noget, der hører til
@@ -60,6 +60,17 @@ dashboardet, hvilke værker det er. Et værk uden lyd får ingen afspiller. Lydf
 `placeholder:<navn>?s=<sekunder>&seed=<tal>` og syntetiseres i browseren (`placeholder()` i `vaerker/files.js`, `audio/placeholder.js`);
 byt strengen ud med filens URL, og intet andet ændrer sig.
 
+**Både eget interface og tidslinjen** (`timeline: true` i værkets `player.js`, Kanon i G3): værket beholder lydfil
+og kapitler fra genhoer-data (til Kanon i G3 et binauralt mix af de fire kanaler), og `/afspillere.json` siger
+`["quad", "timeline"]`, så dashboardet tilbyder dem. Først når der er en lydfil, får værket to visninger
+(`player.views`), og afspilleren et skift mellem dem øverst til højre (`frame/ViewSwitch.js`, sat ind af
+`PlayerShell`). Den aktuelle visning er værket med `player.interface` sat til den (`inView()` i `players.js`), så
+resten af sitet (`settingsFor`, `useListen`, minispilleren) følger den. `switchView()` i `AudioContext.js` skifter
+fra samme sted, spillende, hvis det spillede; visningen, man forlader, slipper sin lyd (3D-versionens afkodede kanaler
+også). Den valgte visning gælder resten af besøget. Indtil der er valgt, får telefoner og tablets tidslinjen (én fil,
+der streames, spiller på låseskærmen og i baggrunden og bruger lidt hukommelse; Kanon i G3's 3D-version afkoder de fire
+kanaler til ca. 500 MB), og andre skærme værkets eget interface.
+
 Indstillingerne hører hjemme i genhoer-data på sigt (en `afspiller`-blok under `hjemmeside` i
 projektfilen, skrevet ind i `projects.json` af Data-workflowet). Indtil da ligger de i værkernes mapper, så de
 overlever, at `projects.json` skrives forfra.
@@ -73,7 +84,7 @@ overlever, at `projects.json` skrives forfra.
 | `loop`      | (ingen lige nu)         | `loop`       | Et loop kører under overfladen; knappen bringer det op, holder det oppe så længe den holdes nede, og hvert tryk starter de ti sekunder forfra (`audio/Loop.js`) |
 | `countdown` | 53 sekunder til fælles  | `file`       | Elevatorens knap og display: intet spiller, før knappen trykkes; hvert tryk er en tur med den næste af tolv variationer. Med `model: true` står højbanen bagved i 3D i stedet for fotoet (`vaerker/53-sekunder-til-faelles/`: `ElevatorScene.js`, `hoejbane.js`, med huse, træer, biler og dis fra `kit/`): kabinen kører fra den ene ende til den anden i nedtællingens tempo, og variationer med `stopAt` går i stå på vejen med blinkende lampe, hvorefter billedet fader ud og ind med kabinen ved den anden station, hvor næste tur starter; `weather: 'storm'` giver regn, tåge og lyn under turen (`weather.js`). Filerne er `viborg-2026/audio/1.mp3`–`12.mp3`; turene går frem og tilbage (ulige fra hospitalet), variation 5 og 8 har lange og korte sekunder, 7 går i stå ved 25, og 3 kører i storm. Vinklen er fast; under en tur zoomer billedet ind og følger kabinen, bagefter ud igen. Over knappen står variationen (nummer og titel, fra Lykkerus til Standard), som åbner listen over alle tolv — samme vælger som tidslinjens kapitler (`frame/Picker.js`): den valgte bliver næste tur, som knappen starter, og står kabinen ved den forkerte station, fader billedet, mens den flyttes |
 | `walk`      | Tværveje                | `file`       | Byen i 3D (`interfaces/walk/WalkScene.js`): gadenettet, havnen og byens markante bygninger (`vaerker/tvaerveje/nakskov.js`, ét lille udtræk på under 100 objekter; kirken, vandtårnet, Dronningens Pakhus m.fl. bygges med `kit/landmarks.js`) med huse langs gaderne, opdigtet ud fra gaderne alene (`kit/town.js`, `kit/houses.js`), og træer på havnepromenaden, torvet og i gårdene (`kit/trees.js`), i mørke gråtoner, klart i byen og opløst i en dis, der ligger fast, hvor byen slutter; hvert sted er en lyttestation (`kit/station.js`), en svævende kugle med lys på jorden under sig. På hvert sted de tre karakterers fortællinger, hver med sin knap (`frame/SoundButton.js`) |
-| `quad`      | Kanon i G3              | `quad`       | Kanonstillingen i 3D, bygget i kode efter Jørgen Lumbyes opmåling, snit og tegninger (hanstholmregistreringen.dk) og fotos (`vaerker/kanon-i-g3/`: `kanonstilling.js`, maskinblokken og sideblokkene bygget flade for flade med rigtige huller, så ingen samlinger ses), lytteren som en kugle over midten (HRTF, bedst med hovedtelefoner); bølger går fra højttalernes pladser ind mod kuglen, så kraftigt som de spiller; musen til højre drejer dig til højre. Fire monofiler, startet på samme sample (`audio/Quad.js`, `QuadScene.js`) |
+| `quad`      | Kanon i G3              | `quad`       | Kanonstillingen i 3D, bygget i kode efter Jørgen Lumbyes opmåling, snit og tegninger (hanstholmregistreringen.dk) og fotos (`vaerker/kanon-i-g3/`: `kanonstilling.js`, maskinblokken og sideblokkene bygget flade for flade med rigtige huller, så ingen samlinger ses), lytteren som en kugle over midten (HRTF, bedst med hovedtelefoner); bølger går fra højttalernes pladser ind mod kuglen, så kraftigt som de spiller; musen til højre drejer dig til højre. Fire monofiler, startet på samme sample (`audio/Quad.js`, `QuadScene.js`), og spoles der (et skift fra tidslinjen), startes de alle fire igen dér, på samme sample. Også på tidslinjen med et binauralt mix |
 
 `interfaces/registry.js` siger, hvad hvert interface behøver (motor, lys eller mørk baggrund, om det
 åbner afspilleren fra projektsiden, om filen looper). `interfaces/index.js` peger på komponenterne.

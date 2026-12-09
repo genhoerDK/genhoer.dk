@@ -8,6 +8,8 @@
  *    (Under overfladen blurs it under the surface).
  *  - the interface's controls as children. <Controls> is the bar at the bottom they go in, with
  *    the work's title (small) and, where one is needed, a line on how it's played.
+ *  - for a work with two views (its own interface and the timeline, Kanon i G3), the switch between
+ *    them at the top right (ViewSwitch.js).
  *
  * Dark on purpose: the project page's hero is dark too, so opening a work feels like stepping
  * from the page into the room where it plays. three.js only loads when a player is opened.
@@ -24,6 +26,7 @@
 
 import dynamic from 'next/dynamic';
 import Label from '@/components/UI/Label';
+import ViewSwitch from '@/player/frame/ViewSwitch';
 
 const PhotoBackdrop = dynamic(() => import('@/player/scene/PhotoBackdrop'), { ssr: false });
 
@@ -48,6 +51,8 @@ export default function PlayerShell({ track, image, focus, smoke = 0.4, backdrop
             {backdrop && <div className='absolute inset-x-0 bottom-0 h-80 bg-linear-to-t from-ink via-ink/70 to-transparent pointer-events-none' />}
 
             {children}
+
+            {track?.player?.views && <ViewSwitch />}
         </div>
     );
 }
