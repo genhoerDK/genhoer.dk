@@ -87,7 +87,8 @@ og intet spiller, før man trykker derinde (`frame/useListen.js`, som alle de st
 Tværveje (`playsFromOutside` i værkets `player.js`): udefra åbner den gåturen og starter den fortælling, der står
 på pause halvvejs, og ellers den første (Aksel ved Det Gamle Færgeleje); kortet går med til fortællingens sted. De er
 heller ikke på minispillerens bjælke: ingen fremdrift dér, og minispillerens knap sætter på pause,
-genoptager en tur eller fortælling, der står på pause halvvejs, og ellers åbner den værket.
+genoptager en tur eller fortælling, der står på pause halvvejs, og ellers åbner den værket; for Tværveje
+gør den som udefra og starter den første fortælling (`frame/PlayerControls.js`).
 Tidslinjen og de andre almindelige afspilninger kører som før.
 
 **Oversigten over værker** (`?lyt=vaerker`, `frame/TracksOverview.js`): et værk valgt dér fører også

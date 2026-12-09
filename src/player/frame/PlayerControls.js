@@ -7,6 +7,7 @@ import { settingsFor } from '@/player/interfaces/registry';
 import { PauseCircleIcon, PlayCircleIcon, ChevronUpIcon, XMarkIcon } from "@heroicons/react/20/solid";
 import Label from "@/components/UI/Label";
 import ListenButton from '@/player/frame/ListenButton';
+import { useListen } from '@/player/frame/useListen';
 import MiniPlayerProgress from '@/player/frame/MiniPlayerProgress';
 import { setOverlay } from '@/hooks/setOverlay';
 
@@ -16,12 +17,16 @@ export default function PlayerControls() {
     const searchParams = useSearchParams();
     const isPlayerOpen = searchParams.has('lyt');
 
-    // A work that only its own buttons start (the elevator, the walk) is not run from here: the
-    // button pauses it, resumes a ride or a story that stands paused half way, and otherwise opens it
+    // A work that only its own buttons start (the elevator) is not run from here: the button pauses
+    // it, resumes a ride that stands paused half way, and otherwise opens it. One whose player says
+    // playsFromOutside (the walk) starts as from outside: the story paused half way, or else the first
     const silent = settingsFor(currentTrack).silent;
+    const listen = useListen();
     const togglePlayback = () => {
         if (isPlaying) return pause();
-        if (silent && !(currentTime > 0)) return setOverlay('?lyt');
+        if (silent && !(currentTime > 0)) {
+            return currentTrack.player?.playsFromOutside ? listen(currentTrack) : setOverlay('?lyt');
+        }
         play();
     }
 
