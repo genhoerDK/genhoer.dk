@@ -107,7 +107,44 @@
     ],
     "audio": "https://cdn.genhoer.dk/media/kolding-2026/track.mp3",
     "artwork": "https://cdn.genhoer.dk/media/kolding-2026/artwork.jpg",
-    "segments": null,
+    "segments": [
+      {
+        "title": "Slotsmøllen",
+        "start": 0,
+        "imageLandscape": null,
+        "imagePortrait": null
+      },
+      {
+        "title": "Pasteuriseringsanlæg",
+        "start": 60,
+        "imageLandscape": null,
+        "imagePortrait": null
+      },
+      {
+        "title": "Fremskridt I",
+        "start": 180,
+        "imageLandscape": null,
+        "imagePortrait": null
+      },
+      {
+        "title": "Kælderen",
+        "start": 390,
+        "imageLandscape": null,
+        "imagePortrait": null
+      },
+      {
+        "title": "Fremskridt II",
+        "start": 459,
+        "imageLandscape": null,
+        "imagePortrait": null
+      },
+      {
+        "title": "Arbejde",
+        "start": 520,
+        "imageLandscape": null,
+        "imagePortrait": null
+      }
+    ],
     "previousSlugs": [
       "kolding"
     ]
