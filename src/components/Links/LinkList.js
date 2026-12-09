@@ -31,7 +31,7 @@ export default function LinkList() {
                 {works.map(({ slug, title, name, coverImageSmall }) => (
                     <li key={slug}>
                         <Link href={`/${slug}?lyt`} className="block active:opacity-70 md:hover:opacity-70">
-                            <img src={coverImageSmall} alt="" loading="lazy" className="aspect-square w-full rounded-lg object-cover bg-soft" />
+                            <img src={coverImageSmall} alt="" loading="lazy" className="aspect-square w-full object-cover bg-soft" />
                             <Text as="h2" className="mt-2 leading-tight">{title}</Text>
                             <Text size="small" className="text-hard">{name}</Text>
                         </Link>
