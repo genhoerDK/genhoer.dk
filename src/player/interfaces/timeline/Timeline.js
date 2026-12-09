@@ -13,9 +13,7 @@
  *  - keyboard on the line: ←/→ ±10 s, Home / End; anywhere: space = play / pause, 1–9 = chapter,
  *    Escape closes the list
  *
- * An interface can put a line on how it's played under the title (hint) and something of its own
- * over the line (before) — the street puts its walk there — and be told when you go somewhere on
- * the line (onSeek: the time) — the street walks you to where that chapter happens.
+ * An interface can put a line on how it's played under the title (hint).
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -32,9 +30,8 @@ const formatTime = (sec) => {
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-export default function Timeline({ track, hint, before, onSeek }) {
-    const { isPlaying, buffering, currentTime, duration, play, pause, seek: seekSound } = useAudio();
-    const seek = (time) => { seekSound(time); onSeek?.(time); };
+export default function Timeline({ track, hint }) {
+    const { isPlaying, buffering, currentTime, duration, play, pause, seek } = useAudio();
     const segments = track.segments?.length ? track.segments : [{ title: track.title, start: 0 }];
     const hasChapters = segments.length > 1;
     const lineRef = useRef(null);
@@ -129,7 +126,6 @@ export default function Timeline({ track, hint, before, onSeek }) {
 
     return (
         <Controls title={track.title} hint={hint}>
-            {before}
             {/* ---------- MARKER / LIST (the list opens upwards from the marker's place) ---------- */}
             <div className='relative mb-3 h-7'>
                 {listOpen ? (

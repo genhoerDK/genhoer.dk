@@ -12,7 +12,7 @@
 // src/app/afspillere.json/route.js).
 //
 //   interface          One of src/player/interfaces/registry.js:
-//                      timeline (default) · buttons · loop · countdown · walk · quad · street
+//                      timeline (default) · buttons · loop · countdown · walk · quad
 //   image              A photo behind the player instead of the cover (landscape)
 //   ...                The interface's own settings — described in each interface's file
 //

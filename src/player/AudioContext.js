@@ -247,13 +247,7 @@ export function AudioProvider({ children }) {
         setIsPlaying(false);
     }, []);
 
-    /** How loud the audio element plays, 0–1 (the street: quieter the further you are from the speakers).
-     *  Phones may not let a page set it; then it just plays as loud as the phone is set */
-    const setVolume = useCallback((volume) => {
-        if (audioRef.current) audioRef.current.volume = Math.min(1, Math.max(0, volume));
-    }, []);
-
-    /** Seek to a specific playback time (file engines, and engines that can: the street's) */
+    /** Seek to a specific playback time (file engines, and engines that have seek()) */
     const seek = useCallback((time) => {
         const audio = audioRef.current;
         if (engineRef.current) {
@@ -320,9 +314,8 @@ export function AudioProvider({ children }) {
             playFile,
             pause,
             seek,
-            setVolume,
         }),
-        [projectsWithAudio, currentTrack, currentFile, initialized, isPlaying, buffering, currentTime, duration, progress, ended, engine, setTrack, play, playFile, pause, seek, setVolume]
+        [projectsWithAudio, currentTrack, currentFile, initialized, isPlaying, buffering, currentTime, duration, progress, ended, engine, setTrack, play, playFile, pause, seek]
     );
 
     return <AudioCtx.Provider value={value}>{children}</AudioCtx.Provider>;

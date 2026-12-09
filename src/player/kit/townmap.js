@@ -1,5 +1,5 @@
 /**
- * A town on a map, seen from above (Tværveje's Nakskov, Kirkestræde's Køge): the ground, the water,
+ * A town on a map, seen from above (Tværveje's Nakskov): the ground, the water,
  * the squares and the streets as muted bands, the landmarks (landmarks.js), houses along the streets
  * and trees in the yards, made up from the streets alone (town.js, houses.js, trees.js), the faint
  * edges, and a haze that lies still where the town ends (haze.js), with mist drifting over it.
@@ -210,31 +210,3 @@ export function buildTownMap({ scene, map, to, clear = {}, haze: hazeAt = {}, mi
 
 /** The mist over a town, in metres: as high as it lies, how big its swirls are, how it drifts */
 const MIST = [{ y: 14, scale: 420, speed: [6, 2.5], amount: 0.2 }, { y: 32, scale: 640, speed: [-4, 3.5], amount: 0.2 }, { y: 58, scale: 900, speed: [3, -2], amount: 0.24 }];
-
-/**
- * A line to move along (the street you walk): where you are s metres along it, and which way it goes
- * there. `flat` is [x, z, x, z, ...] in metres.
- */
-export function alongLine(flat) {
-    const pts = [];
-    for (let i = 0; i < flat.length; i += 2) pts.push([flat[i], flat[i + 1]]);
-    const s = [0];
-    for (let i = 1; i < pts.length; i++) s.push(s[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-    const at = (sv) => {
-        let i = 1;
-        while (i < pts.length - 1 && s[i] < sv) i++;
-        const t = (sv - s[i - 1]) / (s[i] - s[i - 1] || 1);
-        const [ax, az] = pts[i - 1], [bx, bz] = pts[i];
-        return [ax + (bx - ax) * t, az + (bz - az) * t];
-    };
-    return {
-        length: s.at(-1),
-        at,
-        /** The direction at s, [x, z], smoothed over `span` metres either way, so a bend is turned gently */
-        direction(sv, span = 10) {
-            const a = at(sv - span), b = at(sv + span);
-            const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-            return [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
-        },
-    };
-}
