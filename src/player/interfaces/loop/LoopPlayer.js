@@ -6,7 +6,8 @@
  *
  * The photo lies under water: blurred and dim. Pressing the button clears it and the sound; as
  * long as the button is held it stays up, and when it is let go the time at the surface runs
- * down in the ring around the button — no numbers — and then photo and sound sink back. Every press
+ * down in the ring around the button — no numbers — and when it is empty the button goes out and
+ * photo and sound sink back. Every press
  * starts over. Space or Enter press the button too.
  *
  *   player.layers   { below, above }  the two versions of the loop
@@ -64,8 +65,8 @@ export default function LoopPlayer() {
                     ) : (
                         <SoundButton
                             size='lg'
-                            on={phase !== 'below'}
-                            ring={phase === 'below' ? 0 : state.left}
+                            on={phase === 'above'}
+                            ring={phase === 'above' ? state.left : 0}
                             onPointerDown={onPointerDown}
                             onPointerUp={onPointerUp}
                             onPointerCancel={onPointerUp}

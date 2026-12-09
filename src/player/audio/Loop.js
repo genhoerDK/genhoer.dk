@@ -241,7 +241,7 @@ export default class Loop {
     get position() { return this.running ? this.bed.position : 0; }
 
     getState() {
-        const { hold, down } = this.config.surface;
+        const { hold } = this.config.surface;
         const since = this.ctx.currentTime - this.releasedAt;
         const phase = this.phase;
         return {
@@ -250,8 +250,8 @@ export default class Loop {
             running: this.running,
             phase,
             held: this.held,
-            // How far through the time at the surface (1 → 0) or the sinking (1 → 0); full while held
-            left: this.held ? 1 : phase === 'above' ? 1 - since / hold : phase === 'sinking' ? 1 - (since - hold) / down : 0,
+            // What is left of the time at the surface (1 → 0), full while held; at 0 the sinking starts
+            left: this.held ? 1 : phase === 'above' ? Math.max(0, 1 - since / hold) : 0,
             voice: this.voice?.index ?? null,
             position: this.position,
             duration: this.duration,
