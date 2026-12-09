@@ -412,7 +412,7 @@
       "https://cdn.genhoer.dk/media/bornholm-2026/video-02.mp4",
       "https://cdn.genhoer.dk/media/bornholm-2026/image-07.webp"
     ],
-    "audio": null,
+    "audio": "https://cdn.genhoer.dk/media/bornholm-2026/kanon-i-g3-binaural.mp3",
     "artwork": "https://cdn.genhoer.dk/media/bornholm-2026/artwork.jpg",
     "segments": null,
     "previousSlugs": []
