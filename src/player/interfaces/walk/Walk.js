@@ -10,7 +10,8 @@
  * name; the one you are at is lit. No photo behind: the map is the room. Under the map, the stories
  * at the place: the works' button (frame/SoundButton.js) per character, the ring running with the
  * playing one. When a story ends, the
- * next one at the same place follows, so you can hear a whole place and walk on. Keys 1–3 pick a
+ * next one follows: the rest of the place, then on to the next place, and after the last place back
+ * to the first, in a ring, so the walk plays on by itself. Keys 1–3 pick a
  * story, ←/→ walk, space pauses and plays.
  *
  *   player.map         A map named in src/player/vaerker/maps.js
@@ -59,12 +60,17 @@ export default function WalkPlayer() {
     }
     const start = (p, s) => { setVisiting(p); playFile(places[p].stories[s].file); };
 
-    /** When a story ends, the next one at the same place follows */
+    /** When a story ends, the next one follows: the next at the same place, then the first at the next
+     *  place, and after the last place the walk starts over at the first, in a ring. A story that
+     *  starts at another place takes the view there (above) */
     const endedRef = useRef(ended);
     useEffect(() => {
         if (ended === endedRef.current) return;
         endedRef.current = ended;
-        if (playing && places[playing.p].stories[playing.s + 1]) playFile(places[playing.p].stories[playing.s + 1].file);
+        if (!playing) return;
+        const next = places[playing.p].stories[playing.s + 1]
+            ?? places[(playing.p + 1) % places.length].stories[0];
+        if (next) playFile(next.file);
     }, [ended, playing, places, playFile]);
 
     /** Keys: 1–3 = a story at this place, ←/→ = walk, space = play / pause */
