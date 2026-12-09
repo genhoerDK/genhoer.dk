@@ -5,7 +5,7 @@
 | Folder | What goes here | May import from |
 |---|---|---|
 | `UI/` | Small building blocks with no knowledge of projects or sound: `Label`, `Title`, `Text`, `Button`, `InfoList`, `Logo` | Nothing else in `components/` |
-| `Layout/` | Page frame and generic sections: `Header`, `Toolbar`, `Overlay`, `BackgroundImage`, `ContentSection`, `TextSection`, `TextImageSection` | `UI/` (Toolbar also composes the map's and the player's buttons) |
+| `Layout/` | Page frame and generic sections: `Header`, `Toolbar`, `SiteChrome` (leaves the frame out on bare pages such as `/links`), `Overlay`, `BackgroundImage`, `ContentSection`, `TextSection`, `TextImageSection` | `UI/` (Toolbar also composes the map's and the player's buttons) |
 | `Project/` | Everything showing projects: front page map of upcoming projects + grid, cards, project page | `UI/`, `Layout/` |
 | `Map/`, `Forms/`, `Participate/`, `Links/` | One feature each (`Links/`: the link-in-bio page for Instagram, `/links`) | `UI/`, `Layout/` |
 
