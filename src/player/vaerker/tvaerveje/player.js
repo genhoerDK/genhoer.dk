@@ -13,6 +13,9 @@ const FILE_NUMBER = { aksel: 1, knud: 2, kirstine: 3 };
 
 export const player = {
     interface: 'walk',
+    // The play button on the project page (and the overview, Lyt) opens the walk and starts the
+    // story that stands paused half way, or else the first: Aksel at Det Gamle Færgeleje
+    playsFromOutside: true,
     map: 'nakskov',
     characters: [
         { id: 'aksel', name: 'Aksel', year: 1931 },

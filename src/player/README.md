@@ -83,7 +83,9 @@ overlever, at `projects.json` skrives forfra.
 **Værker, der kun startes indefra** (`silent`: 53 sekunder til fælles og Tværveje) har deres egne
 knapper til at starte lyden: elevatorknappen og fortællingerne. Udefra — play-knappen på projektsiden,
 et cover i oversigten over værker, Lyt i værktøjslinjen — bliver man derfor kun ført ind i værket,
-og intet spiller, før man trykker derinde (`frame/useListen.js`, som alle de steder bruger). De er
+og intet spiller, før man trykker derinde (`frame/useListen.js`, som alle de steder bruger). Undtagelsen er
+Tværveje (`playsFromOutside` i værkets `player.js`): udefra åbner den gåturen og starter den fortælling, der står
+på pause halvvejs, og ellers den første (Aksel ved Det Gamle Færgeleje); kortet går med til fortællingens sted. De er
 heller ikke på minispillerens bjælke: ingen fremdrift dér, og minispillerens knap sætter på pause,
 genoptager en tur eller fortælling, der står på pause halvvejs, og ellers åbner den værket.
 Tidslinjen og de andre almindelige afspilninger kører som før.

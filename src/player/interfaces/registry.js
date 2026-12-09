@@ -11,7 +11,8 @@
 //   silent   true: only its own buttons start it (53 sekunder's elevator button, Tværveje's stories).
 //            From outside it is only opened — nothing sounds until you press in it (frame/useListen.js) —
 //            and it is not on the mini player's bar: no progress there, and its play button opens
-//            the work unless a ride or a story stands paused half way
+//            the work unless a ride or a story stands paused half way. A work's player can say
+//            playsFromOutside: then it is opened and started from outside (Tværveje, frame/useListen.js)
 //   loop     file engines: the file starts over when it ends (false: it stops, and the interface decides)
 
 export const INTERFACES = {

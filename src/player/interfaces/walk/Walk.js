@@ -49,6 +49,14 @@ export default function WalkPlayer() {
     const here = visiting;
     const place = places[here];
     const walkTo = (p) => setVisiting(Math.min(Math.max(p, 0), places.length - 1));
+
+    /** A story that starts or goes on (also from outside: the project page's play button) takes you to its place */
+    const sounding = playing && isPlaying ? playing.p : null;
+    const [followed, setFollowed] = useState(sounding);
+    if (sounding !== followed) {
+        setFollowed(sounding);
+        if (sounding != null) setVisiting(sounding);
+    }
     const start = (p, s) => { setVisiting(p); playFile(places[p].stories[s].file); };
 
     /** When a story ends, the next one at the same place follows */
