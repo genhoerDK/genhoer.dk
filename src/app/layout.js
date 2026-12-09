@@ -6,7 +6,6 @@ import Header from "@/components/Layout/Header";
 import Toolbar from "@/components/Layout/Toolbar";
 import Player from "@/player/Player";
 import Map from "@/components/Map/Map";
-import SiteChrome from "@/components/Layout/SiteChrome";
 
 const rem = REM({
     variable: "--font-rem",
@@ -46,23 +45,19 @@ export default function RootLayout({ children }) {
             </head>
             <body className={`${rem.className} ${rem.variable} antialiased bg-paper text-ink`}>
                 <AudioProvider>
-                    <SiteChrome>
-                        <Header />
-                    </SiteChrome>
+                    <Header />
                     <main className="w-screen min-h-page">
                         {children}
                     </main>
-                    <SiteChrome>
-                        <Suspense fallback={null}>
-                            <Toolbar />
-                        </Suspense>
-                        <Suspense fallback={null}>
-                            <Map />
-                        </Suspense>
-                        <Suspense fallback={null}>
-                            <Player />
-                        </Suspense>
-                    </SiteChrome>
+                    <Suspense fallback={null}>
+                        <Toolbar />
+                    </Suspense>
+                    <Suspense fallback={null}>
+                        <Map />
+                    </Suspense>
+                    <Suspense fallback={null}>
+                        <Player />
+                    </Suspense>
                 </AudioProvider>
             </body>
         </html>
