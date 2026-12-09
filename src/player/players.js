@@ -9,15 +9,14 @@
 // players gets the timeline, with its segments (chapters) from genhoer-data too. A work with neither has no player.
 // A work with its own interface plays the files in its player.js: a sound file and segments from genhoer-data
 // don't apply to it (the dashboard doesn't offer them; it reads which works these are from /afspillere.json,
-// src/app/afspillere.json/route.js) — unless it is on the timeline too (timeline: true, Kanon i G3): then
-// the sound file (a binaural mix of the work) and the segments from genhoer-data are its timeline, and
-// once there is a sound file, the player offers both views (player.views, the switch in
-// frame/ViewSwitch.js; which one shows is chosen in AudioContext.js).
+// src/app/afspillere.json/route.js).
 //
 //   interface          One of src/player/interfaces/registry.js:
-//                      timeline (default) · buttons · loop · countdown · walk · quad
-//   timeline           true: on the timeline too, with the sound file and segments from genhoer-data
+//                      timeline (default) · buttons · loop · countdown · walk
 //   image              A photo behind the player instead of the cover (landscape)
+//   scene              true: on the timeline, the work's 3D scene behind instead of a photo (src/player/vaerker/scenes.js;
+//                      Kanon i G3), with the scene's own settings (speakers …)
+//   opens              true: playing it from outside opens the player, whatever its interface (the 3D behind the timeline)
 //   ...                The interface's own settings — described in each interface's file
 //
 // Files on the CDN and placeholder sound: cdn() and placeholder() in src/player/vaerker/files.js.
@@ -43,28 +42,17 @@ function filesOf(player) {
     return [];
 }
 
-/** Does a work have its own interface (not the timeline)? */
-export const ownInterface = (settings) => !!settings && (settings.interface ?? DEFAULT_INTERFACE) !== DEFAULT_INTERFACE;
-
-/**
- * The project with its player laid over it: project.player = { interface, files, views, ... } or null.
- * views: [its own interface, 'timeline'] for a work on the timeline too that has its sound file, else null
- */
+/** The project with its player laid over it: project.player = { interface, files, ... } or null */
 export function withPlayer(project) {
     const settings = players[project.slug];
-    // Its own interface: its own files, and no sound file or segments from genhoer-data, unless it is on the timeline too
-    const p = ownInterface(settings) && !settings.timeline ? { ...project, audio: null, segments: null } : project;
-    if (!settings && !p.audio) return { ...p, player: null };
+    const own = !!settings && (settings.interface ?? DEFAULT_INTERFACE) !== DEFAULT_INTERFACE;
+    // Its own interface: its own files, and no sound file or segments from genhoer-data
+    const p = own ? { ...project, audio: null, segments: null } : project;
+    // On the timeline (with or without settings here) it needs its sound file
+    if (!own && !p.audio) return { ...p, player: null };
 
     const player = { interface: DEFAULT_INTERFACE, ...settings };
     player.files = p.audio ? [p.audio] : filesOf(player);
-    player.views = ownInterface(settings) && settings.timeline && p.audio ? [player.interface, DEFAULT_INTERFACE] : null;
 
     return { ...p, player };
-}
-
-/** The work played in one of its views (player.views): the same project with player.interface set to it */
-export function inView(track, view) {
-    if (!track?.player?.views || !view || !track.player.views.includes(view) || track.player.interface === view) return track;
-    return { ...track, player: { ...track.player, interface: view } };
 }

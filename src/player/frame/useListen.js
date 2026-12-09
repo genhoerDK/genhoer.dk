@@ -25,11 +25,10 @@ import { settingsFor } from '@/player/interfaces/registry';
 import { setOverlay } from '@/hooks/setOverlay';
 
 export function useListen() {
-    const { play, setTrack, trackFor } = useAudio();
+    const { play, setTrack } = useAudio();
     const router = useRouter();
     return useCallback((project, { toProjectPage = false } = {}) => {
-        // A work with two views (Kanon i G3) acts as the one it is played in: on the timeline it just plays
-        const settings = settingsFor(trackFor(project));
+        const settings = settingsFor(project);
         if (settings.silent) setTrack(project); else play(project);
         const page = `/${project.slug}`;
         if (toProjectPage && window.location.pathname !== page) {
@@ -39,5 +38,5 @@ export function useListen() {
         } else if (toProjectPage || settings.opens) {
             setOverlay('?lyt');
         }
-    }, [play, setTrack, trackFor, router]);
+    }, [play, setTrack, router]);
 }

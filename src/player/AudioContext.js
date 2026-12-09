@@ -8,36 +8,19 @@
  *     one file (project.audio) loads it; a work with several (player.files) loads nothing until
  *     its interface picks one with playFile(). The element gives lock-screen controls and keeps
  *     playing in the background on phones.
- *   - by an engine (src/player/audio/engines.js: instrument, loop, quad), created in play() so the
+ *   - by an engine (src/player/audio/engines.js: instrument, loop), created in play() so the
  *     click unlocks sound. The interface talks to it through `engine`.
  *
  * Which is which is in src/player/interfaces/registry.js.
- *
- * A work on the timeline as well as in its own interface (player.views, Kanon i G3) is played in one
- * view at a time: the current track is the work with player.interface set to that view, so everything
- * else follows it. switchView() goes to the other, from the same place, playing if it was. The view
- * chosen stays for the visit; until one is, phones and tablets get the timeline (one file streamed,
- * on the lock screen and in the background, and little memory: the 3D version decodes all its
- * channels, about 500 MB for Kanon i G3) and other screens the work's own interface.
  */
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState, useEffect } from 'react';
 import { projects } from '@/data/projects';
-import { settingsFor, DEFAULT_INTERFACE } from '@/player/interfaces/registry';
-import { inView } from '@/player/players';
+import { settingsFor } from '@/player/interfaces/registry';
 import { createEngine } from '@/player/audio/engines';
 import { resolveUrl } from '@/player/audio/placeholder';
 
 const AudioCtx = createContext(null);
-
-/** Screens that get the timeline before a view is chosen: phones and tablets */
-const TOUCH = '(hover: none) and (pointer: coarse)';
-
-/** Put the element at a time, now or (before it knows the file) as soon as it does */
-function seekElement(audio, time) {
-    if (audio.readyState >= 1) { audio.currentTime = time; return; }
-    audio.addEventListener('loadedmetadata', () => { audio.currentTime = time; }, { once: true });
-}
 
 export function AudioProvider({ children }) {
     /** The projects that can be played */
@@ -68,22 +51,6 @@ export function AudioProvider({ children }) {
 
     /** Normalized playback progress (0–1) */
     const progress = duration ? Math.min(currentTime / duration, 1) : 0;
-
-    /* ---------- VIEWS ---------- */
-
-    /** The view chosen for each work with views, by slug */
-    const viewsRef = useRef({});
-
-    /** The work in the view it is played in (the work itself when it has only one) */
-    const trackFor = useCallback((track) => {
-        const views = track?.player?.views;
-        if (!views) return track;
-        const view = viewsRef.current[track.slug] ?? (window.matchMedia(TOUCH).matches ? DEFAULT_INTERFACE : views[0]);
-        return inView(track, view);
-    }, []);
-
-    /** Where a view switch left off, for the new view while nothing plays (read in the track change below) */
-    const carryRef = useRef(null);
 
     /* ---------- INITIAL TRACK ---------- */
 
@@ -186,8 +153,6 @@ export function AudioProvider({ children }) {
         const audio = audioRef.current;
         if (!audio || !currentTrack) return;
         const settings = settingsFor(currentTrack);
-        const carried = carryRef.current;
-        carryRef.current = null;
 
         if (engineRef.current && engineRef.current.slug !== currentTrack.slug) disposeEngine();
         audio.volume = 1;
@@ -197,15 +162,14 @@ export function AudioProvider({ children }) {
             // its own engine (made at the first play) has its own time: not the element's, which lets
             // go of any file it had (it would report that file's length when it had loaded)
             if (!engineRef.current) {
-                // a view switch while paused: it starts where the other view stood
-                pendingSeekRef.current = carried;
+                pendingSeekRef.current = null;
                 if (audio.getAttribute('src')) {
                     audio.removeAttribute('src');
                     audio.load();
                     currentFileRef.current = null;
                     setCurrentFile(null);
                 }
-                setCurrentTime(carried ?? 0);
+                setCurrentTime(0);
                 setDuration(0);
             }
             return;
@@ -232,20 +196,19 @@ export function AudioProvider({ children }) {
     /** Set a new track if it differs from the current one */
     const setTrack = useCallback((track) => {
         if (track.slug === currentTrack?.slug) return;
-        setCurrentTrack(trackFor(track));
-    }, [currentTrack, trackFor]);
+        setCurrentTrack(track);
+    }, [currentTrack]);
 
     /**
-     * Start playback, optionally switching to a new track and (file engines) a file of it, and
-     * (from) at a time. Call it from a click: that is what lets browsers play.
+     * Start playback, optionally switching to a new track and (file engines) a file of it.
+     * Call it from a click: that is what lets browsers play.
      */
-    const play = useCallback((track = currentTrack, file = null, from = null) => {
+    const play = useCallback((track = currentTrack, file = null) => {
         const audio = audioRef.current;
         if (!audio || !track) return;
-        track = trackFor(track);
         const settings = settingsFor(track);
         const isSameTrack = track.slug === currentTrack?.slug;
-        if (!isSameTrack || track.player?.interface !== currentTrack?.player?.interface) setCurrentTrack(track);
+        if (!isSameTrack) setCurrentTrack(track);
         if (!initialized) setInitialized(true);
 
         if (settings.engine !== 'file') {
@@ -256,11 +219,11 @@ export function AudioProvider({ children }) {
                 engineRef.current.slug = track.slug;
                 setEngine(engineRef.current);
                 setDuration(0);
-                // a time picked before it could play (where another view stood) is where it starts
-                const at = from ?? pendingSeekRef.current;
+                // a time picked before it could play (a chapter on the timeline) is where it starts
+                const from = pendingSeekRef.current;
                 pendingSeekRef.current = null;
-                if (at != null && engineRef.current.seek) engineRef.current.seek(at);
-                setCurrentTime(at ?? 0);
+                if (from != null && engineRef.current.seek) engineRef.current.seek(from);
+                setCurrentTime(from ?? 0);
             }
             engineRef.current.start();
         } else {
@@ -269,38 +232,13 @@ export function AudioProvider({ children }) {
             const next = file ?? (isSameTrack ? currentFileRef.current : null) ?? track.audio ?? track.player.files[0];
             if (!next) return;
             loadFile(next);
-            if (from != null) { seekElement(audio, from); setCurrentTime(from); }
             audio.play().catch(() => { /* the browser said no (no gesture); the UI stays as it was */ });
         }
         setIsPlaying(true);
-    }, [currentTrack, initialized, loadFile, disposeEngine, trackFor]);
+    }, [currentTrack, initialized, loadFile, disposeEngine]);
 
-    /**
-     * Play the current work in another of its views (player.views), from where it is, playing if it
-     * was. Call it from a click. The view left lets go of its sound (the 3D version's decoded channels too)
-     */
-    const switchView = useCallback((view) => {
-        const audio = audioRef.current;
-        const track = currentTrack;
-        if (!audio || !track?.player?.views?.includes(view) || track.player.interface === view) return;
-        viewsRef.current = { ...viewsRef.current, [track.slug]: view };
-        const next = inView(track, view);
-        const time = engineRef.current?.position ?? (settingsFor(track).engine === 'file' ? audio.currentTime : pendingSeekRef.current) ?? 0;
-
-        if (isPlaying) return play(next, null, time);
-
-        // Paused: the new view stands ready where the old one was
-        audio.pause();
-        if (engineRef.current) disposeEngine();
-        if (settingsFor(next).engine === 'file') {
-            loadFile(next.audio);
-            seekElement(audio, time);
-            setCurrentTime(time);
-        } else {
-            carryRef.current = time;
-        }
-        setCurrentTrack(next);
-    }, [currentTrack, isPlaying, play, loadFile, disposeEngine]);
+    /** Where the audio element is, in seconds, read when it is needed (a 3D scene's frame; currentTime only updates a few times a second) */
+    const audioTime = useCallback(() => audioRef.current?.currentTime ?? 0, []);
 
     /** Play one of the current work's files (countdown, walk) */
     const playFile = useCallback((file) => play(currentTrack, file), [play, currentTrack]);
@@ -379,10 +317,9 @@ export function AudioProvider({ children }) {
             playFile,
             pause,
             seek,
-            trackFor,
-            switchView,
+            audioTime,
         }),
-        [projectsWithAudio, currentTrack, currentFile, initialized, isPlaying, buffering, currentTime, duration, progress, ended, engine, setTrack, play, playFile, pause, seek, trackFor, switchView]
+        [projectsWithAudio, currentTrack, currentFile, initialized, isPlaying, buffering, currentTime, duration, progress, ended, engine, setTrack, play, playFile, pause, seek, audioTime]
     );
 
     return <AudioCtx.Provider value={value}>{children}</AudioCtx.Provider>;
