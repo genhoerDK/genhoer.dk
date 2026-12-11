@@ -7,6 +7,8 @@
 //   data-header="dark"    dark logo and buttons (on something light, e.g. an open player or map)
 // Whatever covers the header's middle wins; when several do, the last in the page wins (the
 // overlays come after the page). Nothing marked under the header: the usual solid header.
+// With data-header-top as well, the part only counts while its top is at the top of the window: a
+// project's cover, whose text would otherwise run into the logo and buttons once the page is scrolled.
 //
 // Returns { tone, snap }: tone is 'light', 'dark' or null (solid). snap is true just after a new page
 // has come in: the header then changes in the same frame as the page, without fading, so it doesn't
@@ -16,6 +18,7 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 
 const PROBE_Y = 20;    // px from the top: the middle of the 40 px header
+const TOP_PX = 8;      // how far a data-header-top part may be scrolled before the header turns solid
 const SNAP_MS = 150;   // how long after a page change the header follows without fading (Next.js scrolls
                        // the new page to the top just after it has come in)
 
@@ -23,6 +26,7 @@ function underHeader() {
     let tone = null;
     for (const el of document.querySelectorAll('[data-header]')) {
         const rect = el.getBoundingClientRect();
+        if (el.hasAttribute('data-header-top') && rect.top < -TOP_PX) continue;
         if (rect.top <= PROBE_Y && rect.bottom > PROBE_Y && rect.width > 0) tone = el.dataset.header;
     }
     return tone;
