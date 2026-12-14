@@ -1,4 +1,5 @@
 import RetryImage from "./RetryImage";
+import PulseVideo from "./PulseVideo";
 
 function Tile({ className = "", children }) {
     return <div className={`aspect-square p-1 md:p-2 ${className}`}>{children}</div>
@@ -27,8 +28,8 @@ export default function ProjectMediaSection({ slug, media }) {
                 return (
                     <Tile key={file} className={tileClass}>
                         {isVideo
-                            ? <video src={src} className="size-full object-cover bg-soft" playsInline muted loop autoPlay />
-                            : <RetryImage src={src} alt="" className="size-full object-cover bg-soft" loading="lazy" decoding="async" />
+                            ? <PulseVideo src={src} className="size-full object-cover" playsInline muted loop autoPlay />
+                            : <RetryImage src={src} alt="" className="size-full object-cover" loading="lazy" decoding="async" />
                         }
                     </Tile>
                 );
