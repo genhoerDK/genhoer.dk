@@ -1,3 +1,5 @@
+import RetryImage from "./RetryImage";
+
 function Tile({ className = "", children }) {
     return <div className={`aspect-square p-1 md:p-2 ${className}`}>{children}</div>
 }
@@ -26,7 +28,7 @@ export default function ProjectMediaSection({ slug, media }) {
                     <Tile key={file} className={tileClass}>
                         {isVideo
                             ? <video src={src} className="size-full object-cover bg-soft" playsInline muted loop autoPlay />
-                            : <img src={src} alt="" className="size-full object-cover bg-soft" loading="lazy" decoding="async" />
+                            : <RetryImage src={src} alt="" className="size-full object-cover bg-soft" loading="lazy" decoding="async" />
                         }
                     </Tile>
                 );
